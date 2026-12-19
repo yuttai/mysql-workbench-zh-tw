@@ -8,26 +8,79 @@
 
 ## 文件說明
 
-* main_menu_en.xml *英文*(*原版自带*)
-* main_menu.xml *中文版*
+各語系資源成對放置，例如：
 
-PS：為什麼還有英文版呢？
-* 主要與現有`mysql workbranch` 的`main_menu.xml` 進行對比，新增刪除等，畢竟並不是所有人都是用的`8.x` 版本，日後新增選單也可以很快找到不同來進行修改。
+* `main_menu_en.xml`：英文原始檔
+* `main_menu_zh.xml`：繁體中文檔
+* `main_menu.xml`：MySQL Workbench實際使用的符號連結名稱
 
-### 安裝說明
-> MySQL Workbench 版本: 8.0.x
-* 1.從github上下載檔案，點一下綠色的code案紐並點下下載ZIP
-* ![image](https://github.com/user-attachments/assets/19be5265-1ad1-4355-80b2-8b6729335924)
-* 2.解壓縮之後主要使用data的資料夾
-* 3.右鍵點選workbrench之後再點選`到檔案位置`
-* ![image](https://github.com/user-attachments/assets/efecd84d-9d8f-44c6-808f-fbef57f6a6da)
-* 4.複製將安裝目錄中的`data`檔案替換成現在的`data`檔案。
-* 執行中時會問說是否以管理員權限執行，點是。登入後看到左上角有中文就成功了
-* ![image](https://github.com/user-attachments/assets/774c8c6f-3d85-43b8-acaa-c0524060b3f4)
-* 5.如果有不成功或無法打開mysql的情況，可以檢查一下檔案名稱是否與原版一樣，如果不同的話會打不開
->PS：有加en的是英文原檔
+保留 `_en.xml` 與 `_zh.xml` 英文原始檔，主要是方便日後與 Workbench 的原始選單進行比對。新增或刪除項目時也比較容易辨識翻譯內容的變化。
+
+## 安裝與語系切換
+
+> 支援版本：MySQL Workbench 8.0.x
+
+### 1. 下載並取得安裝目錄
+
+1. 從 GitHub下載此專案的 ZIP檔案並解壓縮，或使用 `git clone` 複製此專案。
+2. 關閉 MySQL Workbench。
+3. 在Windows的搜尋列或開始選單中找到 MySQL Workbench。
+4. 右鍵選擇「開啟檔案位置」，再進入Workbech的安裝目錄。
+
+Workbench 的 `data`資料夾通常位於：
+
+```text
+C:\Program Files\MySQL\MySQL Workbench 8.0\data\
+```
+
+安裝前請先備份原有的 `data`資料夾。
+
+### 2. 安裝專案中的資料
+
+將此專案的 `data`資料夾內容複製到Workbench安裝目錄中的 `data`資料夾。請保留原本的檔案結構，不要只複製單一 XML檔案。
+
+若所有檔案都已包含在Workbench的 `data`資料夾中，接著執行適當的PowerShell腳本建立符號連結。
+
+### 3. 建立繁體中文或英文連結
+
+在一般的 VS Code或PowerShell終端中執行繁體中文脚本：
+
+```powershell
+& "C:\Program Files\MySQL\MySQL Workbench 8.0\data\mklink_zh_xml.ps1"
+```
+
+建立英文連結：
+
+```powershell
+& "C:\Program Files\MySQL\MySQL Workbench 8.0\data\mklink_en_xml.ps1"
+```
+
+腳本需要在Windows的「管理員權限」下建立或替換符號連結。如果目前不是管理員，包裝腳本會透過UAC要求權限並重新執行。
+
+若 Workbench的安裝位置不是預設路徑，請先切換到實際的 `data`資料夾，再執行位於該資料夾中的包裝腳本。
+
+## 腳本說明
+
+* `mklink_xml.ps1`：共同邏輯，接收 `_en` 或 `_zh`參數。
+* `mklink_en_xml.ps1`：呼叫共用腳本並處理所有 `*_en.xml`檔案。
+* `mklink_zh_xml.ps1`：呼叫共用腳本並處理所有 `*_zh.xml`檔案。
+
+共用腳本會：
+
+1. 掃描所有符合語系後綴的XML檔案。
+2. 建立符號連結 `main_menu.xml`；依參數指向 `main_menu_en.xml` 或 `main_menu_zh.xml`。
+3. 若目的檔案是既有符號連結，就刪除後重建。
+4. 若目的檔案是一般檔案或資料夾，就拒絕覆寫並停止，以避免刪除原始內容。
+
+重新開啟 MySQL Workbench後，繁體中文介面應顯示在視窗左上方的本地化選單。成功切換後也可以再次執行另一個語系腳本。
+
+## 疑難排解
+
+* 如果無法開啟 Workbench，確認實際使用的XML檔案名稱與安裝目錄中的原始檔案一致。
+* 如果連結指向了錯誤的語系檔案，重新執行對應的 `_en`或 `_zh`腳本。
+* 如果提示「Refusing to overwrite...」，表示目的檔案不是符號連結；請先確認備份與用途，再手動處理該檔案。
+* 新增語系檔案後，只要檔名符合 `*_en.xml`或 `*_zh.xml`，對應的腳本會在下次執行時自動建立連結，不需要修改腳本中的固定檔案清單。
 
 ## 翻譯幫忙
 
-如果想要幫忙翻譯的話，可以把MySQL的檔案中有 `<caption>` 這一欄文字從英文翻成中文就可以了
-當然如果有任何翻譯上的不通順也可以在底下留言，會盡快修正
+如果想要幫忙翻譯，請把MySQL檔案中的 `<caption>`文字由英文翻成中文。若翻譯內容或語句有任何不通順之處，也歡迎在GitHub回報或提交修正。
